@@ -1,0 +1,75 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CNG</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#13294b">
+<meta name="claude:search" content="CNG চালকের খুব সহজ বাংলা হিসাব অ্যাপ: ইনকাম, খরচ, জমানো টাকা ও গাড়ির জমা লিখলে হাতে কত থাকল দেখায়। নেভি থিম ও ডার্ক মোড।">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5d6880;--nav:#13294b;--gold:#f2b705;--g:#14783e;--r:#b3261e;--line:#d5dbe6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1524;--card:#17223a;--ink:#eef2fa;--mut:#a5b1c9;--nav:#1d3360;--g:#5fd08c;--r:#ff8b82;--line:#2c3a58}}
+:root[data-theme=dark]{--bg:#0d1524;--card:#17223a;--ink:#eef2fa;--mut:#a5b1c9;--nav:#1d3360;--g:#5fd08c;--r:#ff8b82;--line:#2c3a58}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Hind Siliguri',sans-serif}
+main,header div,nav{max-width:520px;margin:auto}
+header{background:var(--nav);color:#fff;padding:12px 16px}header div{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}
+main{padding:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.big{font-size:40px;font-weight:700}.g{color:var(--g)}.r{color:var(--r)}small{color:var(--mut);display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
+button{cursor:pointer}.p{background:var(--gold);color:#14213d;border:0;font-weight:700}
+input,select{width:100%;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 12px 0}nav button{flex:1 0 22%}nav .on{background:var(--nav);color:#fff}
+progress{width:100%;accent-color:var(--gold)}
+header{box-shadow:0 4px 14px #0005;border-bottom:4px solid var(--gold)}
+.hero{background:linear-gradient(150deg,#13294b,#1f4a80);color:#fff;border:0;border-radius:18px;padding:20px;box-shadow:0 8px 20px #13294b55}.hero .big{font-size:52px;color:#f2b705}
+.c{box-shadow:0 3px 10px #0001}.p{width:100%;font-size:20px;padding:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.two label{font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tabs .on{background:var(--nav);color:#fff;font-weight:700}
+</style></head><body>
+<header><div><svg width="42" height="42" viewBox="0 0 48 48" role="img" aria-label="CNG"><rect width="48" height="48" rx="11" fill="#f2b705"/><path d="M9 32V20q2-10 15-10t15 10v12z" fill="#14783e"/><path d="M14 20q2-6 10-6t10 6z" fill="#fff"/><circle cx="15" cy="34" r="4" fill="#13294b"/><circle cx="33" cy="34" r="4" fill="#13294b"/><text x="24" y="29" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">CNG</text></svg>CNG<button id="th" style="margin-left:auto;font-size:15px">থিম</button></div></header>
+<main id="m">হিসাব খোলা হচ্ছে…</main>
+<script>
+const $=id=>document.getElementById(id);
+const tk=n=>'৳'+Math.round(n).toLocaleString('bn-BD');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const F=[['i','ইনকাম'],['c','সাথে নিয়ে গেলাম'],['g','গ্যাস'],['m','গ্যারেজ/মেরামত/টোল'],['f','খাওয়া খরচ'],['e','অন্যান্য খরচ'],['k','গাড়ির ভাড়া বাবদ জমা'],['s','অন্য জমানো']];
+let tab='day',month=today().slice(0,7);
+let data={},col=null,ready=false,ask=null,msg='';
+// আগের সংস্করণে লেখা হিসাবও যোগ হবে
+const norm=x=>x.t=='day'?x:x.t=='in'?{d:x.d,i:x.a}:x.t=='ex'?{d:x.d,[x.c=='জমা'?'k':x.c=='গ্যাস'?'g':x.c=='খাওয়া'?'f':'e']:x.a}:x.t=='save'&&x.c=='সঞ্চয়'?{d:x.d,s:x.a}:null;
+const all=()=>Object.entries(data).map(([id,v])=>{const n=norm(v);return n&&{...n,k:(n.k||0)+(n.j||0),j:0,id}}).filter(Boolean).sort((a,b)=>b.d.localeCompare(a.d));
+const tot=l=>Object.fromEntries(F.map(([k])=>[k,l.reduce((s,x)=>s+(x[k]||0),0)]));
+const out=t=>t.g+t.m+t.f+t.e;
+const left=t=>t.c+t.i-out(t)-t.k-t.s;
+const lines=t=>F.filter(([k])=>t[k]).map(([k,l])=>`<div class="row"><span>${l}</span><b class="${k=='i'?'g':''}">${tk(t[k])}</b></div>`).join('');
+const sumup=t=>`<div class="row"><span>মোট খরচ</span><b class="r">${tk(out(t))}</b></div><div class="row"><span>লাভ (ইনকাম − খরচ)</span><b>${tk(t.i-out(t))}</b></div><div class="row"><b>হাতে থাকার কথা</b><b class="${left(t)<0?'r':'g'}">${tk(left(t))}</b></div>`;
+async function put(id,v){try{if(col){v?await col.doc(id).set(v):await col.doc(id).delete()}
+ const n={...data};v?n[id]=v:delete n[id];if(!col)localStorage.setItem('cng',JSON.stringify(n));data=n;msg='';return true}
+ catch(e){msg='সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';return false}}
+let ed=null;
+const items=l=>l.map(e=>{const id=e.id.replace(/[^\w-]/g,'');return `<div class="c"><small>${e.d}: ${F.filter(([k])=>e[k]).map(([k,n])=>n+' '+tk(e[k])).join(', ')}</small><button data-ed="${id}">✏️ ঠিক করুন</button> <button data-x="${id}">${ask==id?'নিশ্চিত? মুছুন':'🗑 মুছুন'}</button></div>`}).join('');
+function render(){const a=all(),o=a.find(x=>x.id==ed),d=today(),t=tot(a.filter(x=>x.d==d));
+ let h=`<div class="tabs"><button data-t="day" class="${tab=='day'?'on':''}">আজকের হিসাব</button><button data-t="set" class="${tab=='set'?'on':''}">⚙ সেটিং</button></div>${msg?`<div class="c r">${msg}</div>`:''}`;
+ if(tab=='day')h+=`<div class="c hero">আজকে ইনকাম করলাম<div class="big">${tk(t.i)}</div>হাতে থাকার কথা ${tk(left(t))}</div><form class="c" id="f"><label>তারিখ<input id="dt" type="date" required value="${o?o.d:d}" max="${d}"></label><div class="two">${F.map(([k,l])=>`<label>${l}<input id="${k}" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" value="${o&&o[k]||''}"></label>`).join('')}</div><button class="p">${o?'ঠিক করে সেভ করুন':'সেভ করুন'}</button></form><div class="c"><b>আজকের বিস্তারিত</b>${lines(t)}${sumup(t)}</div><b>আজকের লেখা (ভুল হলে ঠিক করুন)</b>${items(a.filter(x=>x.d==d))}`;
+ else{const m=a.filter(x=>x.d.startsWith(month)),mt=tot(m),at=tot(a),days=[...new Set(m.map(x=>x.d))];
+  h+=`<div class="c hero">মোট জমেছে<div class="big">${tk(at.k+at.s)}</div>গাড়ির ভাড়া বাবদ ${tk(at.k)}, অন্য ${tk(at.s)}</div><label>মাস বাছুন<input id="mo" type="month" value="${month}"></label><div class="c"><b>এই মাসে টাকা কোথায় গেল</b>${lines(mt)}${sumup(mt)}</div>`
+  +(days.map(day=>{const l=m.filter(x=>x.d==day),x=tot(l);return `<div class="c"><b>${day}</b>${lines(x)}${sumup(x)}<details><summary>ঠিক করুন বা মুছুন</summary>${items(l)}</details></div>`}).join('')||'<div class="c">এই মাসে কোনো লেখা নেই।</div>')
+  +'<button class="p" id="bk">সব হিসাব কপি করুন</button>'}
+ $('m').innerHTML=h}
+document.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.id=='th'){const r=document.documentElement,k=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=k?'light':'dark';return}
+ if(b.dataset.t&&ready){ed=null;tab=b.dataset.t;ask=null;render();return}
+ if(b.id=='bk'){const t=all().map(x=>x.d+': '+F.filter(([k])=>x[k]).map(([k,l])=>l+' '+x[k]).join(', ')).join('\n');try{await navigator.clipboard.writeText(t);b.textContent='কপি হয়েছে'}catch(e){const n=document.createElement('textarea');n.value=t;n.rows=8;n.style.width='100%';b.after(n)}return}
+ if(b.dataset.ed&&ready){ed=b.dataset.ed;tab='day';ask=null;render();$('f').scrollIntoView();return}
+ if(b.dataset.t)ed=null;
+ const x=b.dataset.x;if(!x||!ready)return;if(ask!=x)ask=x;else await put(x,null);render();document.querySelector(`[data-x="${x}"]`)?.closest('details')?.setAttribute('open','')};
+document.onchange=ev=>{if(ev.target.id=='mo'&&ev.target.value){month=ev.target.value;render()}};
+document.onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('.p');if(!ready||b.disabled)return;
+ const v={t:'day',d:$('dt').value};F.forEach(([k])=>v[k]=+$(k).value||0);if(!F.some(([k])=>v[k]))return;b.disabled=true;
+ if(await put(ed||'r'+Date.now(),v)){ed=null;render()}else{b.disabled=false;b.textContent=msg}};
+(async()=>{try{const c=window.claude,db=c&&await c.use('db'),u=c&&await c.use('user');
+ if(db&&u){col=db.collection('data/users/'+await u.id());const s=await col.get();s.docs.forEach(d=>data[d.id]={...d.data()})}
+ else{try{data=JSON.parse(localStorage.getItem('cng'))||{}}catch(e){}msg='হিসাব শুধু এই ফোনেই রাখা হবে।'}
+ ready=true;render()}catch(e){$('m').textContent='হিসাব খোলা যায়নি। ইন্টারনেট দেখে পেজটি আবার খুলুন।'}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
